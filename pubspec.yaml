@@ -1,6 +1,6 @@
 name: latihan_supabase
 description: "Latihan Supabase Todo"
-publish_to: 'none'
+publish_to: "none"
 version: 0.1.0
 
 environment:
@@ -10,10 +10,12 @@ dependencies:
   flutter:
     sdk: flutter
 
-  http: ^1.1.0                    # HTTP requests
-  provider: ^6.0.5               # State management
-  shared_preferences: ^2.2.0     # Local storage untuk token
-  intl: ^0.18.1                  # Date formatting
+  http: ^1.1.0
+  provider: ^6.0.5
+  shared_preferences: ^2.2.0
+  intl: ^0.18.1
+  sqflite: ^2.3.0
+  path: ^1.8.0
 
 dev_dependencies:
   flutter_test:

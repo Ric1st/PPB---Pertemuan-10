@@ -6,14 +6,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/task.dart';
 
 class TaskApiService {
-  // Ganti dengan Supabase project Anda
-  static const String _baseUrl = 'https://znqlaaitfittxcujjuwp.supabase.co';
+  static const String _baseUrl = 'https://ihxsykhberkpygiursso.supabase.co';
   static const String _apiKey =
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpucWxhYWl0Zml0dHhjdWpqdXdwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQwNjE5MTUsImV4cCI6MjA3OTYzNzkxNX0.CzQ4Jzm2C3Nhbhj1LEYITgZaBAFEQZu2jZ4onnGnOcM';
-
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImloeHN5a2hiZXJrcHlnaXVyc3NvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQwNDkwNDIsImV4cCI6MjA3OTYyNTA0Mn0.8D3rkchBUv9Nh6OZCFqXEWJ_wkFM1bxYG-RKRiaMBH0';
   String? _accessToken;
 
-  // Build headers untuk API requests
   Map<String, String> _getHeaders(
       {bool includeAuth = true, bool returnRepresentation = false}) {
     final headers = {
@@ -25,7 +22,6 @@ class TaskApiService {
       headers['Authorization'] = 'Bearer $_accessToken';
     }
 
-    // For create operations, return the created record
     if (returnRepresentation) {
       headers['Prefer'] = 'return=representation';
     }
@@ -146,7 +142,9 @@ class TaskApiService {
 
       if (response.statusCode == 200) {
         final List<dynamic> data = jsonDecode(response.body);
-        return data.map((json) => Task.fromJson(json)).toList();
+        return data
+            .map((json) => Task.fromJson(Map<String, dynamic>.from(json)))
+            .toList();
       } else if (response.statusCode == 401) {
         // Handle unauthorized error
         print('Unauthorized: Token may be expired');
@@ -162,49 +160,31 @@ class TaskApiService {
   // Create new task
   Future<Task?> createTask(Task task) async {
     try {
+      // Untuk Supabase, hanya field yang relevan dikirim (Task.toJson)
       final response = await http.post(
         Uri.parse('$_baseUrl/rest/v1/tasks'),
         headers: _getHeaders(returnRepresentation: true),
         body: jsonEncode(task.toJson()),
       );
 
-      if (response.statusCode == 201) {
-        // Handle empty response
+      if (response.statusCode == 201 || response.statusCode == 200) {
         if (response.body.isEmpty) {
-          // Return task with generated ID
-          return Task(
-            id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-            title: task.title,
-            description: task.description,
-            completed: false,
-            userId: task.userId,
-            createdAt: DateTime.now(),
-          );
+          // Fallback jika server tidak mengembalikan body
+          return task;
         }
 
-        try {
-          final data = jsonDecode(response.body);
+        final data = jsonDecode(response.body);
 
-          // Handle different response formats
-          if (data is List && data.isNotEmpty) {
-            return Task.fromJson(Map<String, dynamic>.from(data[0]));
-          } else if (data is Map) {
-            return Task.fromJson(Map<String, dynamic>.from(data));
-          } else {
-            return null;
-          }
-        } catch (parseError) {
-          // If parsing fails, return basic task
-          return Task(
-            id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-            title: task.title,
-            description: task.description,
-            completed: false,
-            userId: task.userId,
-            createdAt: DateTime.now(),
-          );
+        // Supabase bisa mengembalikan array atau object tunggal
+        if (data is List && data.isNotEmpty) {
+          return Task.fromJson(Map<String, dynamic>.from(data[0]));
+        } else if (data is Map) {
+          return Task.fromJson(Map<String, dynamic>.from(data));
+        } else {
+          return null;
         }
       }
+
       return null;
     } catch (e) {
       print('Create task error: $e');
@@ -214,11 +194,11 @@ class TaskApiService {
 
   // Update task (toggle completed)
   Future<bool> updateTask(Task task) async {
-    if (task.id == null) return false;
+    if (task.serverId == null) return false;
 
     try {
       final response = await http.patch(
-        Uri.parse('$_baseUrl/rest/v1/tasks?id=eq.${task.id}'),
+        Uri.parse('$_baseUrl/rest/v1/tasks?id=eq.${task.serverId}'),
         headers: _getHeaders(),
         body: jsonEncode(task.toJson()),
       );
@@ -231,10 +211,10 @@ class TaskApiService {
   }
 
   // Delete task
-  Future<bool> deleteTask(int taskId) async {
+  Future<bool> deleteTask(int serverId) async {
     try {
       final response = await http.delete(
-        Uri.parse('$_baseUrl/rest/v1/tasks?id=eq.$taskId'),
+        Uri.parse('$_baseUrl/rest/v1/tasks?id=eq.$serverId'),
         headers: _getHeaders(),
       );
 
