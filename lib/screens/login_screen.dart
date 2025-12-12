@@ -66,6 +66,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   TextFormField(
+                    key: Key('email_field'),
                     controller: _emailController,
                     decoration: InputDecoration(
                       labelText: 'Email',
@@ -84,6 +85,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   SizedBox(height: 16),
                   TextFormField(
+                    key: Key('pass_field'),
                     controller: _passwordController,
                     decoration: InputDecoration(
                       labelText: 'Password',

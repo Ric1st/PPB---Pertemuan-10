@@ -40,7 +40,6 @@ class _TaskListScreenState extends State<TaskListScreen> {
           ],
         ),
         actions: [
-          // Ikon status sync sederhana
           Padding(
             padding: const EdgeInsets.only(right: 8.0),
             child: Center(
@@ -56,7 +55,10 @@ class _TaskListScreenState extends State<TaskListScreen> {
             icon: const Icon(Icons.refresh),
             onPressed: () => taskProvider.loadTasksOfflineFirst(),
           ),
+
+          /// 🔥 Tambahkan Key supaya bisa di-test
           PopupMenuButton(
+            key: const Key("appbar_popup"),
             itemBuilder: (context) => [
               const PopupMenuItem(
                 value: 'logout',
@@ -124,11 +126,15 @@ class _TaskListScreenState extends State<TaskListScreen> {
 
   Widget _buildBody(TaskProvider taskProvider) {
     if (taskProvider.isTaskLoading && taskProvider.tasks.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(
+        key: Key("loading_indicator"),
+        child: CircularProgressIndicator(),
+      );
     }
 
     if (taskProvider.errorMessage != null && taskProvider.tasks.isEmpty) {
       return Center(
+        key: const Key("error_state"),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -147,6 +153,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
 
     if (taskProvider.tasks.isEmpty) {
       return Center(
+        key: const Key("empty_state"),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: const [
@@ -240,9 +247,12 @@ class TaskCard extends StatelessWidget {
               ),
           ],
         ),
+
+        /// 🔥 Menambahkan key khusus untuk UI testing
         trailing: task.completed
             ? const Icon(Icons.check_circle, color: Colors.green)
             : PopupMenuButton(
+                key: Key("task_popup_${task.id}"),
                 itemBuilder: (context) => const [
                   PopupMenuItem(
                     value: 'delete',
@@ -260,14 +270,17 @@ class TaskCard extends StatelessWidget {
                     final confirm = await showDialog<bool>(
                       context: context,
                       builder: (context) => AlertDialog(
+                        key: const Key("delete_dialog"),
                         title: const Text('Hapus Task'),
                         content: const Text('Yakin ingin menghapus task ini?'),
                         actions: [
                           TextButton(
+                            key: const Key("dialog_cancel"),
                             onPressed: () => Navigator.pop(context, false),
                             child: const Text('Batal'),
                           ),
                           TextButton(
+                            key: const Key("dialog_confirm"),
                             onPressed: () => Navigator.pop(context, true),
                             child: const Text('Hapus'),
                           ),

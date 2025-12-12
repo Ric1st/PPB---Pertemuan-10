@@ -20,6 +20,15 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  integration_test:
+    sdk: flutter
+  
+  mockito: ^5.4.2
+  build_runner: ^2.4.6
+  mocktail: ^1.0.2
+
+  sqflite_common_ffi: ^2.3.0
+  sqflite_common_ffi_web: ^0.1.0
   flutter_lints: ^5.0.0
 
 flutter:

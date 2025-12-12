@@ -1,0 +1,2 @@
+F:/Kuliah/Semester 5/Perangkat_Bergerak/Pertemuan 12/flutter_supabase/android/app/.cxx/Debug/722x1i1w/armeabi-v7a/CMakeFiles/edit_cache.dir
+F:/Kuliah/Semester 5/Perangkat_Bergerak/Pertemuan 12/flutter_supabase/android/app/.cxx/Debug/722x1i1w/armeabi-v7a/CMakeFiles/rebuild_cache.dir

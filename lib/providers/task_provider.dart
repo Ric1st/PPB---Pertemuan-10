@@ -10,7 +10,6 @@ class TaskProvider extends ChangeNotifier {
 
   TaskProvider(this._apiService, this._localDb);
 
-  // Auth state
   bool _isAuthenticated = false;
   bool _isAuthLoading = true;
   bool _isTaskLoading = false;
@@ -18,14 +17,12 @@ class TaskProvider extends ChangeNotifier {
   String? _userId;
   String? _errorMessage;
 
-  // Task state
   List<Task> _tasks = [];
 
   bool _isSyncing = false;
 
-  // Getters
   bool get isAuthenticated => _isAuthenticated;
-  bool get isLoading => _isAuthLoading; // For backward compatibility
+  bool get isLoading => _isAuthLoading;
   bool get isAuthLoading => _isAuthLoading;
   bool get isTaskLoading => _isTaskLoading;
   bool get isSyncing => _isSyncing;
@@ -37,7 +34,6 @@ class TaskProvider extends ChangeNotifier {
   int get unsyncedCount =>
       _tasks.where((task) => task.isSynced == false).length;
 
-  // Check saved session on app start
   Future<void> checkSession() async {
     _isAuthLoading = true;
     notifyListeners();
@@ -54,7 +50,6 @@ class TaskProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Login
   Future<bool> login(String email, String password) async {
     _errorMessage = null;
     _isAuthLoading = true;
@@ -78,7 +73,6 @@ class TaskProvider extends ChangeNotifier {
     }
   }
 
-  // Register
   Future<bool> register(String email, String password) async {
     _errorMessage = null;
     _isAuthLoading = true;
@@ -102,7 +96,6 @@ class TaskProvider extends ChangeNotifier {
     }
   }
 
-  // Logout
   Future<void> logout() async {
     await _apiService.logout();
     await _localDb.clearAll();
@@ -114,9 +107,6 @@ class TaskProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // === TASK OPERATIONS ===
-
-  // Load all tasks
   Future<void> loadTasksOfflineFirst() async {
     if (_userId == null) return;
 
@@ -153,7 +143,6 @@ class TaskProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Add new task
   Future<bool> addTask(String title, String description) async {
     if (_userId == null) return false;
 
@@ -178,7 +167,6 @@ class TaskProvider extends ChangeNotifier {
       final createdOnServer = await _apiService.createTask(insertedTask);
 
       if (createdOnServer != null) {
-        // Update record lokal: set serverId & isSynced = true
         final syncedTask = insertedTask.copyWith(
           serverId: createdOnServer.serverId,
           isSynced: true,
@@ -187,7 +175,6 @@ class TaskProvider extends ChangeNotifier {
 
         await _localDb.updateTask(syncedTask);
 
-        // Update di list in-memory
         final index =
             _tasks.indexWhere((t) => t.localId == insertedTask.localId);
         if (index != -1) {
@@ -197,24 +184,21 @@ class TaskProvider extends ChangeNotifier {
         notifyListeners();
         return true;
       } else {
-        // Gagal create ke server, tetap ada di lokal dengan isSynced = false
         _errorMessage = 'Task disimpan lokal tetapi gagal ke server.';
         notifyListeners();
-        return true; // dari sudut pandang user, tetap berhasil tersimpan
+        return true;
       }
     } catch (e) {
-      // Network error, tetap anggap sukses di lokal
       _errorMessage = 'Mode offline: task disimpan lokal.';
       notifyListeners();
       return true;
     }
   }
 
-  // Toggle task completion
   Future<bool> toggleTask(Task task) async {
     final updatedLocal = task.copyWith(
       completed: !task.completed,
-      isSynced: false, // akan diset true jika sync ke server sukses
+      isSynced: false,
     );
 
     await _localDb.updateTask(updatedLocal);
